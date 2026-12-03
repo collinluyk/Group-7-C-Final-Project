@@ -1,9 +1,32 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 
 public class Library
 {
     private List<Book> books = new List<Book>();
+    private BookShelf shelve = new BookShelf("books.txt");
+
+    public Library()
+    {
+        try
+        {
+            books = shelve.Load();
+
+            if (books.Count > 0)
+            {
+                Console.WriteLine("Loaded " + books.Count + " book(s) from the bookshelf.");
+            }
+        }
+        catch (IOException ex)
+        {
+            Console.WriteLine("could not read saved books. " + ex.Message);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            Console.WriteLine("no permission to read saved books. " + ex.Message);
+        }
+    }
 
     // Add a new book
     public void AddBook(Book book)
@@ -15,7 +38,8 @@ public class Library
         }
 
         books.Add(book);
-        Console.WriteLine("Book added successfully!");
+        SaveBooks();
+        Console.WriteLine("Your book was added successfully!");
     }
 
     // Display all books
@@ -23,7 +47,7 @@ public class Library
     {
         if (books.Count == 0)
         {
-            Console.WriteLine("There are no books in the library.");
+            Console.WriteLine("There are currently no books in the library.");
             return;
         }
 
@@ -74,6 +98,7 @@ public class Library
             book.Author = author;
             book.Genre = genre;
 
+            SaveBooks();
             Console.WriteLine("Book updated successfully!");
         }
         else
@@ -90,6 +115,7 @@ public class Library
         if (book != null)
         {
             books.Remove(book);
+            SaveBooks();
             Console.WriteLine("Book deleted successfully!");
         }
         else
@@ -114,6 +140,7 @@ public class Library
         else
         {
             book.Borrow();
+            SaveBooks();
             Console.WriteLine("Book borrowed successfully!");
         }
     }
@@ -134,7 +161,25 @@ public class Library
         else
         {
             book.Return();
+            SaveBooks();
             Console.WriteLine("Book returned successfully!");
+        }
+    }
+
+    // Save the book
+    private void SaveBooks()
+    {
+        try
+        {
+            shelve.Save(books);
+        }
+        catch (IOException ex)
+        {
+            Console.WriteLine("Warning: changes could not be saved. " + ex.Message);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            Console.WriteLine("Warning: no permission to save books. " + ex.Message);
         }
     }
 }

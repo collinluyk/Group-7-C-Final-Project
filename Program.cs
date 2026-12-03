@@ -135,6 +135,11 @@ public class Program
             throw new ArgumentException("Input cannot be empty.");
         }
 
+        if (input.Contains('|'))
+        {
+            throw new ArgumentException("Input cannot contain '|'.");
+        }
+
         return input.Trim();
     }
 }
